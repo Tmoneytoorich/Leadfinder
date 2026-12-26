@@ -3,158 +3,305 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LeadFinder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeadFinder | CRM Dashboard</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  padding: 25px;
-  background: #101827;
-  color: white;
-  font-family: Arial, sans-serif;
+:root {
+  --bg:#0b1120;
+  --panel:#151f32;
+  --border:#26344a;
+  --muted:#91a1b8;
+  --blue:#5b8cff;
+  --green:#32c995;
 }
-.container { max-width: 850px; margin: auto; }
-h1 { font-size: 32px; }
-.subtitle { color: #9ca3af; }
-.card {
-  background: #1e293b;
-  padding: 20px;
-  border-radius: 12px;
-  margin: 20px 0;
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:#f1f5f9;
+ font-family:Arial,sans-serif;
 }
-input, select {
-  width: 100%;
-  padding: 12px;
-  margin: 7px 0 15px;
-  border-radius: 7px;
-  border: 1px solid #475569;
-  background: #0f172a;
-  color: white;
+header{
+ padding:22px 5%;border-bottom:1px solid var(--border);
+ display:flex;justify-content:space-between;align-items:center;
 }
-button {
-  background: #3b82f6;
-  color: white;
-  padding: 12px 18px;
-  border: 0;
-  border-radius: 7px;
-  cursor: pointer;
-  margin: 4px;
+.logo{font-size:23px;font-weight:bold}
+.logo span{color:var(--blue)}
+.container{max-width:1100px;margin:35px auto;padding:0 20px}
+h1{font-size:30px;margin-bottom:5px}
+.muted{color:var(--muted)}
+.stats{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:15px;margin:25px 0;
 }
-.lead {
-  border-top: 1px solid #475569;
-  padding: 15px 0;
+.stat,.panel{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:12px;padding:20px;
 }
-.small { color: #94a3b8; font-size: 13px; }
+.stat strong{font-size:27px;display:block;margin-top:12px}
+.stat small{color:var(--muted)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:20px}
+label{display:block;font-size:13px;color:#b7c4d8;margin:12px 0 6px}
+input,select,textarea{
+ width:100%;padding:11px;border-radius:7px;
+ background:#0b1425;color:white;
+ border:1px solid var(--border);font:inherit;
+}
+textarea{resize:vertical;min-height:75px}
+button{
+ border:0;border-radius:7px;padding:11px 15px;
+ background:var(--blue);color:white;font-weight:bold;
+ cursor:pointer;
+}
+button:hover{opacity:.85}
+.secondary{background:#293851}
+.danger{background:#873b4b}
+.formbutton{width:100%;margin-top:15px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.toolbar input{flex:1;min-width:140px}
+.lead{
+ padding:16px 0;border-top:1px solid var(--border);
+ display:flex;justify-content:space-between;gap:12px;
+}
+.lead strong{font-size:16px}
+.lead p{margin:7px 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.actions button{font-size:11px;padding:8px}
+.tag{
+ display:inline-block;background:#233653;color:#9fc0ff;
+ padding:5px 9px;border-radius:20px;font-size:11px;
+ margin-top:5px;
+}
+.empty{color:var(--muted);padding:30px 0;text-align:center}
+@media(max-width:750px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .layout{grid-template-columns:1fr}
+ header{padding:18px}
+ .container{margin:20px auto}
+}
 </style>
 </head>
 <body>
+<header>
+ <div class="logo">Lead<span>Finder</span></div>
+ <div class="muted">Your sales workspace</div>
+</header>
+
 <div class="container">
-  <h1>LeadFinder</h1>
-  <p class="subtitle">Your simple business prospecting workspace.</p>
+ <h1>Dashboard</h1>
+ <p class="muted">Manage prospects. Track conversations. Close deals.</p>
 
-  <div class="card">
-    <h2>Add a Business Lead</h2>
-    <form id="leadForm">
-      <label>Business Name</label>
-      <input id="business" required placeholder="Example: ABC Plumbing">
+ <div class="stats">
+  <div class="stat"><small>Total Leads</small><strong id="total">0</strong></div>
+  <div class="stat"><small>Contacted</small><strong id="contacted">0</strong></div>
+  <div class="stat"><small>Interested</small><strong id="interested">0</strong></div>
+  <div class="stat"><small>Clients</small><strong id="clients">0</strong></div>
+ </div>
 
-      <label>Contact Name</label>
-      <input id="contact" placeholder="Owner or manager">
-
-      <label>Email</label>
-      <input id="email" type="email" placeholder="business@email.com">
-
-      <label>Phone</label>
-      <input id="phone" placeholder="Phone number">
-
-      <label>Website</label>
-      <input id="website" placeholder="https://example.com">
-
-      <label>Sales Status</label>
-      <select id="status">
-        <option>New</option>
-        <option>Contacted</option>
-        <option>Interested</option>
-        <option>Client</option>
-        <option>Not Interested</option>
-      </select>
-
-      <button type="submit">Add Lead</button>
-    </form>
+ <div class="layout">
+  <div class="panel">
+   <h2 id="formTitle">Add a Lead</h2>
+   <form id="leadForm">
+    <label>Business Name *</label>
+    <input id="business" required placeholder="ABC Plumbing">
+    <label>Contact Name</label>
+    <input id="contact" placeholder="Business owner">
+    <label>Email</label>
+    <input id="email" type="email" placeholder="email@example.com">
+    <label>Phone</label>
+    <input id="phone" placeholder="Phone number">
+    <label>Website</label>
+    <input id="website" placeholder="https://example.com">
+    <label>Category</label>
+    <select id="category">
+     <option>Other</option><option>Plumbing</option>
+     <option>HVAC</option><option>Roofing</option>
+     <option>Landscaping</option><option>Electrical</option>
+     <option>Construction</option><option>Cleaning</option>
+    </select>
+    <label>Status</label>
+    <select id="status">
+     <option>New</option><option>Contacted</option>
+     <option>Interested</option><option>Client</option>
+     <option>Not Interested</option>
+    </select>
+    <label>Follow-up Date</label>
+    <input id="followup" type="date">
+    <label>Notes</label>
+    <textarea id="notes" placeholder="Conversation details, next steps..."></textarea>
+    <button class="formbutton" id="submitButton">Add Lead</button>
+    <button type="button" class="formbutton secondary" id="cancelEdit" hidden>Cancel Edit</button>
+   </form>
   </div>
 
-  <div class="card">
-    <h2>Your Leads (<span id="count">0</span>)</h2>
-    <input id="search" placeholder="Search businesses..." oninput="renderLeads()">
-    <div id="leads"></div>
+  <div class="panel">
+   <h2>Your Prospects</h2>
+   <div class="toolbar">
+    <input id="search" placeholder="Search leads...">
+    <select id="filter">
+     <option value="">All statuses</option>
+     <option>New</option><option>Contacted</option>
+     <option>Interested</option><option>Client</option>
+     <option>Not Interested</option>
+    </select>
+   </div>
+   <div class="toolbar">
+    <button id="export">Export CSV</button>
+    <button class="secondary" id="clearSearch">Clear Search</button>
+   </div>
+   <div id="leadList"></div>
   </div>
+ </div>
+ <p class="muted" style="text-align:center;margin-top:35px;font-size:12px">
+  LeadFinder 2.0 · Open-source business lead manager
+ </p>
 </div>
 
 <script>
-let leads = JSON.parse(localStorage.getItem("leadfinder") || "[]");
+const $ = id => document.getElementById(id);
+let leads = [];
+let editingId = null;
 
-function save() {
-  localStorage.setItem("leadfinder", JSON.stringify(leads));
-  renderLeads();
+try {
+ leads = JSON.parse(localStorage.getItem("leadfinder_v2") || "[]");
+ if (!Array.isArray(leads)) leads = [];
+} catch { leads = []; }
+
+function save(){
+ localStorage.setItem("leadfinder_v2",JSON.stringify(leads));
+ render();
 }
 
-function renderLeads() {
-  const query = document.getElementById("search").value.toLowerCase();
-  const filtered = leads.filter(l =>
-    l.business.toLowerCase().includes(query)
-  );
-
-  document.getElementById("count").textContent = leads.length;
-  document.getElementById("leads").innerHTML = "";
-
-  filtered.forEach((lead) => {
-    const div = document.createElement("div");
-    div.className = "lead";
-
-    const name = document.createElement("strong");
-    name.textContent = lead.business;
-
-    const details = document.createElement("p");
-    details.textContent = [
-      lead.contact, lead.email, lead.phone, lead.website
-    ].filter(Boolean).join(" • ");
-
-    const status = document.createElement("p");
-    status.className = "small";
-    status.textContent = "Status: " + lead.status;
-
-    const remove = document.createElement("button");
-    remove.textContent = "Delete";
-    remove.onclick = () => {
-      leads = leads.filter(l => l.id !== lead.id);
-      save();
-    };
-
-    div.append(name, details, status, remove);
-    document.getElementById("leads").appendChild(div);
-  });
+function resetForm(){
+ $("leadForm").reset();
+ editingId=null;
+ $("formTitle").textContent="Add a Lead";
+ $("submitButton").textContent="Add Lead";
+ $("cancelEdit").hidden=true;
 }
 
-document.getElementById("leadForm").addEventListener("submit", e => {
-  e.preventDefault();
-
-  leads.push({
-    id: Date.now(),
-    business: document.getElementById("business").value,
-    contact: document.getElementById("contact").value,
-    email: document.getElementById("email").value,
-    phone: document.getElementById("phone").value,
-    website: document.getElementById("website").value,
-    status: document.getElementById("status").value
-  });
-
-  e.target.reset();
-  save();
+$("leadForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const data={
+  business:$("business").value.trim(),
+  contact:$("contact").value.trim(),
+  email:$("email").value.trim(),
+  phone:$("phone").value.trim(),
+  website:$("website").value.trim(),
+  category:$("category").value,
+  status:$("status").value,
+  followup:$("followup").value,
+  notes:$("notes").value.trim()
+ };
+ if(editingId){
+  const index=leads.findIndex(l=>l.id===editingId);
+  if(index!==-1) leads[index]={...leads[index],...data};
+ }else{
+  leads.unshift({id:Date.now().toString(),...data});
+ }
+ resetForm();
+ save();
 });
 
-renderLeads();
+function editLead(id){
+ const l=leads.find(x=>x.id===id);
+ if(!l)return;
+ editingId=id;
+ ["business","contact","email","phone","website","category","status","followup","notes"].forEach(k=>{
+  $(k).value=l[k]||"";
+ });
+ $("formTitle").textContent="Edit Lead";
+ $("submitButton").textContent="Save Changes";
+ $("cancelEdit").hidden=false;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+$("cancelEdit").onclick=resetForm;
+
+function deleteLead(id){
+ if(!confirm("Delete this lead?"))return;
+ leads=leads.filter(l=>l.id!==id);
+ if(editingId===id)resetForm();
+ save();
+}
+
+function render(){
+ $("total").textContent=leads.length;
+ $("contacted").textContent=leads.filter(l=>l.status==="Contacted").length;
+ $("interested").textContent=leads.filter(l=>l.status==="Interested").length;
+ $("clients").textContent=leads.filter(l=>l.status==="Client").length;
+
+ const q=$("search").value.toLowerCase();
+ const status=$("filter").value;
+ const filtered=leads.filter(l=>
+  Object.values(l).join(" ").toLowerCase().includes(q) &&
+  (!status||l.status===status)
+ );
+
+ const list=$("leadList");
+ list.replaceChildren();
+
+ if(!filtered.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="No leads found. Add your first business prospect!";
+  list.appendChild(empty);
+ }
+
+ filtered.forEach(l=>{
+  const div=document.createElement("div");
+  div.className="lead";
+  const info=document.createElement("div");
+  info.style.minWidth="0";
+  const name=document.createElement("strong");
+  name.textContent=l.business;
+  const tag=document.createElement("div");
+  tag.className="tag";
+  tag.textContent=l.status+" · "+l.category;
+  const details=document.createElement("p");
+  details.textContent=[l.contact,l.email,l.phone,l.website].filter(Boolean).join(" · ");
+  const follow=document.createElement("p");
+  follow.textContent=l.followup?"Follow-up: "+l.followup:"No follow-up scheduled";
+  const notes=document.createElement("p");
+  notes.textContent=l.notes||"No notes";
+  info.append(name,tag,details,follow,notes);
+  const actions=document.createElement("div");
+  actions.className="actions";
+  const edit=document.createElement("button");
+  edit.className="secondary";
+  edit.textContent="Edit";
+  edit.onclick=()=>editLead(l.id);
+  const del=document.createElement("button");
+  del.className="danger";
+  del.textContent="Delete";
+  del.onclick=()=>deleteLead(l.id);
+  actions.append(edit,del);
+  div.append(info,actions);
+  list.appendChild(div);
+ });
+}
+
+$("search").addEventListener("input",render);
+$("filter").addEventListener("change",render);
+$("clearSearch").onclick=()=>{
+ $("search").value="";
+ $("filter").value="";
+ render();
+};
+
+$("export").onclick=()=>{
+ if(!leads.length){alert("No leads to export.");return;}
+ const fields=["business","contact","email","phone","website","category","status","followup","notes"];
+ const quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+ const csv=[fields.join(","),...leads.map(l=>fields.map(f=>quote(l[f])).join(","))].join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="leadfinder-leads.csv";
+ a.click();
+ URL.revokeObjectURL(url);
+};
+
+render();
 </script>
 </body>
 </html>
-
