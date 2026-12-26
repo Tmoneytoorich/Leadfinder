@@ -1,1 +1,160 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadFinder</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 25px;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+.container { max-width: 850px; margin: auto; }
+h1 { font-size: 32px; }
+.subtitle { color: #9ca3af; }
+.card {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 12px;
+  margin: 20px 0;
+}
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0 15px;
+  border-radius: 7px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: white;
+}
+button {
+  background: #3b82f6;
+  color: white;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  margin: 4px;
+}
+.lead {
+  border-top: 1px solid #475569;
+  padding: 15px 0;
+}
+.small { color: #94a3b8; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>LeadFinder</h1>
+  <p class="subtitle">Your simple business prospecting workspace.</p>
+
+  <div class="card">
+    <h2>Add a Business Lead</h2>
+    <form id="leadForm">
+      <label>Business Name</label>
+      <input id="business" required placeholder="Example: ABC Plumbing">
+
+      <label>Contact Name</label>
+      <input id="contact" placeholder="Owner or manager">
+
+      <label>Email</label>
+      <input id="email" type="email" placeholder="business@email.com">
+
+      <label>Phone</label>
+      <input id="phone" placeholder="Phone number">
+
+      <label>Website</label>
+      <input id="website" placeholder="https://example.com">
+
+      <label>Sales Status</label>
+      <select id="status">
+        <option>New</option>
+        <option>Contacted</option>
+        <option>Interested</option>
+        <option>Client</option>
+        <option>Not Interested</option>
+      </select>
+
+      <button type="submit">Add Lead</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Your Leads (<span id="count">0</span>)</h2>
+    <input id="search" placeholder="Search businesses..." oninput="renderLeads()">
+    <div id="leads"></div>
+  </div>
+</div>
+
+<script>
+let leads = JSON.parse(localStorage.getItem("leadfinder") || "[]");
+
+function save() {
+  localStorage.setItem("leadfinder", JSON.stringify(leads));
+  renderLeads();
+}
+
+function renderLeads() {
+  const query = document.getElementById("search").value.toLowerCase();
+  const filtered = leads.filter(l =>
+    l.business.toLowerCase().includes(query)
+  );
+
+  document.getElementById("count").textContent = leads.length;
+  document.getElementById("leads").innerHTML = "";
+
+  filtered.forEach((lead) => {
+    const div = document.createElement("div");
+    div.className = "lead";
+
+    const name = document.createElement("strong");
+    name.textContent = lead.business;
+
+    const details = document.createElement("p");
+    details.textContent = [
+      lead.contact, lead.email, lead.phone, lead.website
+    ].filter(Boolean).join(" • ");
+
+    const status = document.createElement("p");
+    status.className = "small";
+    status.textContent = "Status: " + lead.status;
+
+    const remove = document.createElement("button");
+    remove.textContent = "Delete";
+    remove.onclick = () => {
+      leads = leads.filter(l => l.id !== lead.id);
+      save();
+    };
+
+    div.append(name, details, status, remove);
+    document.getElementById("leads").appendChild(div);
+  });
+}
+
+document.getElementById("leadForm").addEventListener("submit", e => {
+  e.preventDefault();
+
+  leads.push({
+    id: Date.now(),
+    business: document.getElementById("business").value,
+    contact: document.getElementById("contact").value,
+    email: document.getElementById("email").value,
+    phone: document.getElementById("phone").value,
+    website: document.getElementById("website").value,
+    status: document.getElementById("status").value
+  });
+
+  e.target.reset();
+  save();
+});
+
+renderLeads();
+</script>
+</body>
+</html>
+
