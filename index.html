@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LeadFinder</title>
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0b1020;--panel:#141c30;--border:#26334c;--text:#eef3ff;--muted:#91a0bb;--blue:#648cff;--green:#35c995;--red:#ff647c}
 *{box-sizing:border-box}
@@ -216,6 +216,11 @@ td strong{font-size:14px}
 <script>
 const SUPABASE_URL = "https://ktnfxicikzishpqnppkx.supabase.co";
 const SUPABASE_KEY = "sb_publishable_HNQsBXsc-3AiLnjeHFx7Tw_4Z37f_O8";
+
+if (!window.supabase) {
+  alert("LeadFinder couldn't connect to Supabase. Please refresh the page.");
+  throw new Error("Supabase library failed to load.");
+}
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
