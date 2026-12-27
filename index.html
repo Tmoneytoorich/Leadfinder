@@ -172,7 +172,12 @@ td strong{font-size:14px}
         <option value="landscaper">Landscaping</option>
         <option value="painter">Painting</option>
         <option value="general contractor">General contractors</option>
-        <option value="tree service">Tree services</option>
+        <option value="tree service">Tree services</option> 
+        <option value="carpenter">Carpentry</option>
+        <option value="masonry">Masonry</option>
+        <option value="glazier">Glass & Windows</option>
+        <option value="tiler">Tile Contractors</option>
+        <option value="locksmith">Locksmiths</option>
       </select>
     </div>
   </div>
@@ -437,7 +442,11 @@ const industryTags = {
   painter: ['["craft"="painter"]'],
   "general contractor": ['["craft"="builder"]'],
   "tree service": ['["craft"="tree_surgeon"]']
-};
+  carpenter: ['["craft"="carpenter"]'],
+  masonry: ['["craft"="stonemason"]'],
+  glazier: ['["craft"="glazier"]'],
+  tiler: ['["craft"="tiler"]'],
+  locksmith: ['["craft"="locksmith"]'],};
 
 $("findProspects").addEventListener("click", async () => {
   const city = $("prospectCity").value.trim();
@@ -473,7 +482,7 @@ $("findProspects").addEventListener("click", async () => {
     const selectors = industryTags[industry].map(tag =>
       `node${tag}(around:10000,${lat},${lon});
        way${tag}(around:10000,${lat},${lon});
-       relation${tag}(around:10000,${lat},${lon});`
+       relation${tag}(around:2500,${lat},${lon});`
     ).join("\n");
 
     const query = `[out:json][timeout:30];(${selectors});out center tags;`;
