@@ -534,7 +534,9 @@ $("findProspects").addEventListener("click", async () => {
         <strong>${escapeHTML(item.business)}</strong>
         <div class="muted" style="font-size:12px;margin:6px 0">
           ${escapeHTML(item.address || "Address not listed")}
-          ${item.phone ? " · " + escapeHTML(item.phone) : ""}
+          ${item.phone
+            ? " · " + escapeHTML(item.phone)
+            : ' · <span style="color:#f5d58b">Phone not listed</span>'}
         </div>
         <div style="font-size:12px;margin-bottom:10px">
           ${item.website
