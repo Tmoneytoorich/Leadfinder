@@ -506,11 +506,14 @@ $("findProspects").addEventListener("click", async () => {
       .filter(item => item.tags && item.tags.name)
       .map(item => {
         const tags = item.tags;
-        const address = [
-          tags["addr:housenumber"],
-          tags["addr:street"],
-          tags["addr:city"]
-        ].filter(Boolean).join(" ");
+       const address = tags["addr:full"] || [
+         tags["addr:housenumber"],
+         tags["addr:street"],
+         tags["addr:suburb"],
+         tags["addr:city"],
+         tags["addr:state"],
+         tags["addr:postcode"]
+       ].filter(Boolean).join(", ");
 
         return {
           business: tags.name,
