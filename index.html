@@ -485,9 +485,9 @@ $("findProspects").addEventListener("click", async () => {
     message.textContent = "Searching for businesses nearby...";
 
     const selectors = industryTags[industry].map(tag =>
-      `node${tag}(around:10000,${lat},${lon});
-       way${tag}(around:10000,${lat},${lon});
-       relation${tag}(around:2500,${lat},${lon});`
+      `node${tag}(around:25000,${lat},${lon});
+       way${tag}(around:25000,${lat},${lon});
+       relation${tag}(around:25000,${lat},${lon});`
     ).join("\n");
 
     const query = `[out:json][timeout:30];(${selectors});out center tags;`;
@@ -520,13 +520,14 @@ $("findProspects").addEventListener("click", async () => {
           category: industry
         };
       });
+        prospectResults = prospectResults.filter(item => !item.website);
 
     if (!prospectResults.length) {
       message.textContent = "No matching businesses found. Try another nearby city or industry.";
       return;
     }
 
-    message.textContent = `Found ${prospectResults.length} businesses within approximately 10 km.`;
+    message.textContent = `Found ${prospectResults.length} businesses within approximately 25 km.`;
 
   results.innerHTML = prospectResults.map((item, index) => `
       <div style="padding:15px 0;border-bottom:1px solid var(--border)">
