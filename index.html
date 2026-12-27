@@ -523,7 +523,9 @@ $("findProspects").addEventListener("click", async () => {
 
     message.textContent = `Found ${prospectResults.length} businesses within approximately 10 km.`;
 
-    results.innerHTML = prospectResults.map((item, index) => `
+    const filteredProspects = prospectResults.filter(item => !item.tags.website);
+
+results.innerHTML = filteredProspects.map((item, index) => `
       <div style="padding:15px 0;border-bottom:1px solid var(--border)">
         <strong>${escapeHTML(item.business)}</strong>
         <div class="muted" style="font-size:12px;margin:6px 0">
