@@ -464,73 +464,60 @@ $("findProspects").addEventListener("click", async () => {
     return;
   }
 
-  $("findProspects").disabled = true;
-  message.textContent = "Finding your city...";
-  results.innerHTML = "";
-
   try {
-    const { data, error } = await db.functions.invoke(
-  "search-prospects",
-  {
-    body: {
-      city,
-      industry
+  const { data, error } = await db.functions.invoke(
+    "search-prospects",
+    {
+      body: { city, industry }
     }
+  );
+
+  if (error) {
+    let details = error.message || "Business search failed.";
+
+    if (error.context instanceof Response) {
+      try {
+        const body = await error.context.clone().json();
+        details = body.error || body.message || details;
+      } catch {}
+    }
+
+    message.textContent = details;
+    return;
   }
-);
 
-if (error) {
-  let details = error.message || "Business search failed.";
+  prospectResults = data?.results || [];
 
-  try {
-    if (error.context) {
-      const response = await error.context.clone();
-      const body = await response.json();
-      details = body.error || body.message || details;
-    }
-  } catch {}
+  if (!prospectResults.length) {
+    message.textContent = "No matching businesses without websites found. Try another city or industry.";
+    return;
+  }
 
-  prospectResults = data.results || [];
+  message.textContent = `Found ${prospectResults.length} businesses without listed websites.`;
 
-prospectResults = data.results || [];
-if (!prospectResults.length) {
-  message.textContent = "No matching businesses without websites found. Try another city or industry.";
-  return;
-}
-
-message.textContent = `Found ${prospectResults.length} businesses without listed websites.`;
   results.innerHTML = prospectResults.map((item, index) => `
-      <div style="padding:15px 0;border-bottom:1px solid var(--border)">
-        <strong>${escapeHTML(item.business)}</strong>
-        <div class="muted" style="font-size:12px;margin:6px 0">
-          ${escapeHTML(item.address || "Address not listed")}
-          ${item.phone
-            ? " · " + escapeHTML(item.phone)
-            : ' · <span style="color:#f5d58b">Phone not listed</span>'}
-        </div>
-        <div style="font-size:12px;margin-bottom:10px">
-          ${item.website
-            ? `<a href="${escapeHTML(item.website)}" target="_blank" rel="noopener" style="color:#8eacff">Website listed</a>`
-            : `<span style="color:#f5d58b">No website listed</span>`}
-        </div>
-        <button data-prospect-add="${index}" class="secondary">+ Add to leads</button>
+    <div style="padding:15px 0;border-bottom:1px solid var(--border)">
+      <strong>${escapeHTML(item.business)}</strong>
+      <div class="muted" style="font-size:12px;margin:6px 0">
+        ${escapeHTML(item.address || "Address not listed")}
+        ${item.phone
+          ? " · " + escapeHTML(item.phone)
+          : ' · <span style="color:#f5d58b">Phone not listed</span>'}
       </div>
-    `).join("");
+      <div style="font-size:12px;margin-bottom:10px">
+        ${item.website
+          ? `<a href="${escapeHTML(item.website)}" target="_blank" rel="noopener" style="color:#8eacff">Website listed</a>`
+          : `<span style="color:#f5d58b">No website listed</span>`}
+      </div>
+      <button data-prospect-add="${index}" class="secondary">+ Add to leads</button>
+    </div>
+  `).join("");
 
- } catch (error) {
-  let details = error.message || "Something went wrong.";
-
-  if (error.context instanceof Response) {
-    try {
-      const body = await error.context.json();
-      details = body.error || body.message || details;
-    } catch {}
-  }
-
-  message.textContent = details;
+} catch (error) {
+  message.textContent = error.message || "Something went wrong.";
 } finally {
-    $("findProspects").disabled = false;
-  }
+  $("findProspects").disabled = false;
+}
 });
 
 $("prospectResults").addEventListener("click", async event => {
