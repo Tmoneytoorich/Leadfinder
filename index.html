@@ -491,11 +491,9 @@ if (error) {
   } catch {}
 
   throw new Error(details);
-}
-}
+  }
 
 prospectResults = data.results || [];
-
 if (!prospectResults.length) {
   message.textContent = "No matching businesses without websites found. Try another city or industry.";
   return;
