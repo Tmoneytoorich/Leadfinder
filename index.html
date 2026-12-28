@@ -509,9 +509,18 @@ message.textContent = `Found ${prospectResults.length} businesses without listed
       </div>
     `).join("");
 
-  } catch (error) {
-    message.textContent = error.message || "Something went wrong. Please try again.";
-  } finally {
+ } catch (error) {
+  let details = error.message || "Something went wrong.";
+
+  if (error.context instanceof Response) {
+    try {
+      const body = await error.context.json();
+      details = body.error || body.message || details;
+    } catch {}
+  }
+
+  message.textContent = details;
+} finally {
     $("findProspects").disabled = false;
   }
 });
