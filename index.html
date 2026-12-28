@@ -480,7 +480,18 @@ $("findProspects").addEventListener("click", async () => {
 );
 
 if (error) {
-  throw new Error(error.message || "Business search failed.");
+  let details = error.message || "Business search failed.";
+
+  try {
+    if (error.context) {
+      const response = await error.context.clone();
+      const body = await response.json();
+      details = body.error || body.message || details;
+    }
+  } catch {}
+
+  throw new Error(details);
+}
 }
 
 prospectResults = data.results || [];
